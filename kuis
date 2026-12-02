@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Misi Warga Hebat - Kelas 5</title>
+<style>
+:root {
+  --biru:#17324d; --hijau:#159a8c;
+  --emas:#ffc857; --putih:#fff;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; padding:20px;
+  font-family:Arial,sans-serif;
+  color:#203044;
+  background:linear-gradient(135deg,#eaf7ff,#f8f2ff,#fff8e6);
+}
+.container {
+  max-width:850px; margin:auto;
+}
+header {
+  padding:28px; border-radius:22px;
+  color:white; background:linear-gradient(120deg,#17324d,#2869a6,#159a8c);
+}
+h1 { margin-top:12px; font-size:34px; }
+.kartu {
+  background:white; padding:22px;
+  margin-top:18px; border-radius:20px;
+  box-shadow:0 8px 24px #17324d15;
+}
+.konsep {
+  display:grid; grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+.konsep div {
+  padding:14px; border-radius:14px;
+  background:#edf6ff; line-height:1.5;
+}
+.konsep div:nth-child(2) { background:#fff6dd; }
+.konsep div:nth-child(3) { background:#e9fbf3; }
+button {
+  padding:13px 17px; border:0; border-radius:12px;
+  background:var(--hijau); color:white;
+  font-weight:bold; font-size:15px;
+  cursor:pointer; margin:5px 3px;
+}
+button:hover { filter:brightness(.92); }
+.jawaban {
+  display:block; width:100%; text-align:left;
+  background:#edf4fa; color:#203044;
+}
+.jawaban:disabled { cursor:default; }
+.benar { background:#dff7e9!important; }
+.salah { background:#ffe4e8!important; }
+.info {
+  background:#fff6dd; padding:13px;
+  border-radius:12px; line-height:1.6;
+}
+#hasil { font-size:22px; font-weight:bold; }
+.progres {
+  height:10px; background:#e6edf4;
+  border-radius:20px; overflow:hidden;
+}
+#bar {
+  height:100%; width:0%;
+  background:#159a8c; transition:.3s;
+}
+.sembunyi { display:none; }
+input {
+  padding:12px; border:1px solid #ccd7e2;
+  border-radius:10px; font-size:15px;
+  max-width:100%;
+}
+@media(max-width:600px) {
+  .konsep { grid-template-columns:1fr; }
+  body { padding:12px; }
+  h1 { font-size:27px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <div>📚 PPKn • KELAS 5 • SEMESTER GANJIL</div>
+  <h1>🎮 Misi Warga Hebat!</h1>
+  <p>Ayo taklukkan tantangan tentang norma, hak, dan kewajiban!</p>
+  <p>⭐ Skor: <b id="skor">0</b>
+  &nbsp; | &nbsp; 🏅 Soal: <b id="nomor">0/10</b></p>
+</header>
+
+<section class="kartu" id="awal">
+  <h2>🧠 Kenali Materinya!</h2>
+  <div class="konsep">
+    <div>
+      <h3>📏 Norma</h3>
+      Aturan yang menjadi pedoman perilaku agar kehidupan tertib.
+      Contoh: mengantre dengan tertib.
+    </div>
+    <div>
+      <h3>🎁 Hak</h3>
+      Sesuatu yang pantas kita terima.
+      Contoh: memperoleh pelajaran dari guru.
+    </div>
+    <div>
+      <h3>🤝 Kewajiban</h3>
+      Sesuatu yang harus kita lakukan.
+      Contoh: menjaga kebersihan kelas.
+    </div>
+  </div>
+  <p class="info">💡 Ingat! Laksanakan kewajiban dengan tanggung jawab dan hormati hak orang lain.</p>
+  <p><input id="nama" placeholder="Nama pemain (opsional)"></p>
+  <button onclick="mulai()">MULAI MISI 🚀</button>
+</section>
+
+<section class="kartu sembunyi" id="permainan">
+  <p id="kategori">TANTANGAN 1</p>
+  <div class="progres"><div id="bar"></div></div>
+  <h2 id="pertanyaan"></h2>
+  <p class="info" id="cerita"></p>
+  <div id="pilihan"></div>
+  <p id="umpan"></p>
+  <button id="lanjut" class="sembunyi" onclick="berikutnya()">Lanjut ➜</button>
+</section>
+
+<section class="kartu sembunyi" id="akhir">
+  <h2 id="sapaan">🏆 Misi Selesai!</h2>
+  <p id="hasil"></p>
+  <p id="pesan"></p>
+  <div class="info">
+    <b>✍️ Refleksi siswa</b>
+    <p>1. Sebutkan satu contoh norma di sekolah.</p>
+    <p>2. Apa perbedaan hak dan kewajiban?</p>
+    <p>3. Apa kewajiban yang akan kamu lakukan lebih baik?</p>
+  </div>
+  <button onclick="ulang()">MAIN LAGI 🔁</button>
+</section>
+
+</div>
+
+<script>
+const soal = [
+{
+q:"Apa yang dimaksud dengan norma?",
+c:"Di sekolah, siswa mengikuti aturan agar belajar nyaman.",
+a:["Hadiah untuk siswa","Pedoman perilaku dalam kehidupan bersama","Keinginan pribadi","Hukuman bagi semua orang"],
+b:1,
+p:"Norma menjadi pedoman perilaku agar kehidupan bersama tertib dan nyaman."
+},
+{
+q:"Mendapat pelajaran dari guru merupakan ...",
+c:"Setiap siswa berhak mendapatkan kesempatan belajar.",
+a:["Hak siswa","Kewajiban guru saja","Hukuman","Larangan"],
+b:0,
+p:"Mendapat pendidikan merupakan salah satu hak siswa."
+},
+{
+q:"Membuang sampah pada tempatnya merupakan ...",
+c:"Kelas yang bersih membuat semua siswa nyaman.",
+a:["Hak saja","Kewajiban","Hadiah","Permainan"],
+b:1,
+p:"Menjaga kebersihan adalah kewajiban bersama."
+},
+{
+q:"Temanmu menyerobot antrean kantin. Apa tindakan terbaik?",
+c:"Semua siswa sedang menunggu giliran membeli makanan.",
+a:["Ikut menyerobot","Mendorongnya","Mengingatkan dengan sopan","Mengejeknya"],
+b:2,
+p:"Mengingatkan dengan sopan membantu menjaga ketertiban."
+},
+{
+q:"Ketika teman menyampaikan pendapat, kita sebaiknya ...",
+c:"Dalam diskusi, semua siswa berhak berbicara.",
+a:["Memotong pembicaraan","Mendengarkan dan menunggu giliran","Menertawakan","Mengobrol sendiri"],
+b:1,
+p:"Kita perlu menghormati hak orang lain untuk berbicara."
+},
+{
+q:"Merawat meja dan buku perpustakaan merupakan ...",
+c:"Fasilitas sekolah digunakan bersama-sama.",
+a:["Kewajiban","Hak merusak barang","Hadiah","Larangan belajar"],
+b:0,
+p:"Kita berkewajiban menjaga fasilitas bersama."
+},
+{
+q:"Jika memiliki hak belajar, kita tidak perlu menjalankan kewajiban. Pernyataan ini ...",
+c:"Hak dan kewajiban saling berkaitan.",
+a:["Benar","Salah","Benar saat malas","Benar jika teman begitu"],
+b:1,
+p:"Hak dan kewajiban perlu dijalankan secara seimbang."
+},
+{
+q:"Kamu tidak sengaja merusakkan alat kelas. Apa yang sebaiknya dilakukan?",
+c:"Kamu menjatuhkan alat peraga hingga rusak.",
+a:["Menyembunyikannya","Menyalahkan teman","Mengaku dan meminta maaf","Pulang diam-diam"],
+b:2,
+p:"Bertanggung jawab berarti jujur dan berusaha memperbaiki kesalahan."
+},
+{
+q:"Mengucapkan permisi saat melewati orang lain merupakan contoh ...",
+c:"Kamu melewati guru dan teman yang sedang berbincang.",
+a:["Sikap sopan","Melanggar aturan","Mengambil hak","Mengabaikan orang"],
+b:0,
+p:"Mengucapkan permisi menunjukkan sikap sopan dan menghargai orang lain."
+},
+{
+q:"Manakah contoh menjalankan hak dan kewajiban secara seimbang?",
+c:"Kamu ingin belajar dan bermain setelah pulang sekolah.",
+a:["Bermain sepanjang hari","Menolak semua tugas","Belajar, membantu sesuai kemampuan, lalu bermain","Menyuruh orang lain membereskan barang"],
+b:2,
+p:"Mengatur waktu dan bertanggung jawab adalah kebiasaan yang baik."
+}
+];
+
+let posisi=0, skor=0, nama="";
+
+function mulai(){
+  nama=document.getElementById("nama").value.trim();
+  posisi=0; skor=0;
+  document.getElementById("skor").textContent=skor;
+  document.getElementById("awal").classList.add("sembunyi");
+  document.getElementById("akhir").classList.add("sembunyi");
+  document.getElementById("permainan").classList.remove("sembunyi");
+  tampilkanSoal();
+}
+
+function tampilkanSoal(){
+  if(posisi>=soal.length){selesai();return;}
+  const s=soal[posisi];
+  document.getElementById("kategori").textContent=
+    "TANTANGAN "+(posisi+1)+" DARI "+soal.length;
+  document.getElementById("nomor").textContent=
+    posisi+"/"+soal.length;
+  document.getElementById("bar").style.width=
+    (posisi/soal.length*100)+"%";
+  document.getElementById("pertanyaan").textContent=s.q;
+  document.getElementById("cerita").textContent=s.c;
+  document.getElementById("umpan").textContent="";
+  document.getElementById("lanjut").classList.add("sembunyi");
+
+  const wadah=document.getElementById("pilihan");
+  wadah.innerHTML="";
+  s.a.forEach((teks,i)=>{
+    const tombol=document.createElement("button");
+    tombol.className="jawaban";
+    tombol.textContent=String.fromCharCode(65+i)+". "+teks;
+    tombol.onclick=()=>jawab(i,tombol);
+    wadah.appendChild(tombol);
+  });
+}
+
+function jawab(pilihan,tombol){
+  const s=soal[posisi];
+  const tombolSemua=document.querySelectorAll(".jawaban");
+  tombolSemua.forEach(t=>t.disabled=true);
+
+  if(pilihan===s.b){
+    skor+=10;
+    tombol.classList.add("benar");
+    document.getElementById("umpan").textContent=
+      "🌟 Hebat! Jawaban benar. "+s.p;
+  }else{
+    tombol.classList.add("salah");
+    tombolSemua[s.b].classList.add("benar");
+    document.getElementById("umpan").textContent=
+      "💡 Belum tepat. "+s.p;
+  }
+
+  document.getElementById("skor").textContent=skor;
+  document.getElementById("lanjut").classList.remove("sembunyi");
+  document.getElementById("lanjut").textContent=
+    posisi===soal.length-1?"LIHAT HASIL 🏆":"SOAL BERIKUTNYA ➜";
+}
+
+function berikutnya(){
+  posisi++;
+  document.getElementById("nomor").textContent=
+    Math.min(posisi,soal.length)+"/"+soal.length;
+  tampilkanSoal();
+}
+
+function selesai(){
+  document.getElementById("permainan").classList.add("sembunyi");
+  document.getElementById("akhir").classList.remove("sembunyi");
+  document.getElementById("bar").style.width="100%";
+  document.getElementById("nomor").textContent="10/10";
+  document.getElementById("sapaan").textContent=
+    nama?"🏆 Hebat, "+nama+"!":"🏆 Misi Selesai!";
+  document.getElementById("hasil").textContent=
+    "Skor kamu: "+skor+" dari 100 ⭐";
+  let pesan="";
+  if(skor>=80){
+    pesan="Luar biasa! Kamu sudah memahami materi dengan baik.";
+  }else if(skor>=60){
+    pesan="Bagus! Pelajari kembali materi agar semakin paham.";
+  }else{
+    pesan="Tetap semangat! Baca ringkasan dan coba bermain lagi.";
+  }
+  document.getElementById("pesan").textContent=pesan;
+}
+
+function ulang(){
+  document.getElementById("akhir").classList.add("sembunyi");
+  document.getElementById("awal").classList.remove("sembunyi");
+}
+</script>
+</body>
+</html>
